@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GameZorix Neon Highway Racer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.wrap{width:min(100%,520px);padding:14px}.brand{text-align:center;font-weight:900;letter-spacing:3px;color:#39e7ff;font-size:25px;margin:8px 0 12px;text-shadow:0 0 14px #00bfff}
+.gamebox{position:relative;background:#101a2b;border:1px solid #263c5b;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #0008}
+canvas{display:block;width:100%;height:auto;touch-action:none;background:#101a2b}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-weight:bold;text-shadow:0 2px 4px #000}
+.overlay{position:absolute;inset:0;background:#06101ddd;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}
+.panel{width:100%;max-width:340px;background:#101d31;border:1px solid #315071;border-radius:15px;padding:18px;box-shadow:0 0 24px #00bfff22}
+.panel h2{margin:0 0 8px;color:#43eaff}.panel p{color:#c7d5e8;line-height:1.4}
+button{border:0;border-radius:10px;padding:12px 14px;margin:5px;font-weight:800;cursor:pointer;color:#07111d;background:linear-gradient(135deg,#45eaff,#7dffbd);font-size:14px}
+button.secondary{background:#263b59;color:white;border:1px solid #456184}
+button.reward{display:block;width:100%;margin:8px 0;background:linear-gradient(135deg,#ffcf5b,#ff8c42)}
+.controls{display:flex;justify-content:center;gap:18px;padding:12px}
+.controls button{width:90px;height:52px;font-size:23px;background:#1c3552;color:#fff;border:1px solid #3e638c}
+.note{font-size:12px;color:#9fb2ca;text-align:center;line-height:1.45;margin:10px 4px}
+.stats{display:flex;justify-content:space-around;color:#b9d7f5;font-size:13px;padding:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">GAMEZORIX</div>
+  <div class="gamebox">
+    <canvas id="game" width="480" height="720"></canvas>
+    <div class="hud"><span>Score: <b id="score">0</b></span><span>Lives: <b id="lives">3</b></span></div>
+    <div class="overlay" id="overlay">
+      <div class="panel" id="panel">
+        <h2>NEON HIGHWAY RACER</h2>
+        <p>Dodge traffic, survive and collect points!</p>
+        <button id="start">START RACE</button>
+        <p class="note">Desktop: Arrow keys / A-D<br>Mobile: use the left and right buttons below.</p>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="left" aria-label="Move left">◀</button>
+    <button id="right" aria-label="Move right">▶</button>
+  </div>
+  <div class="stats"><span>Best: <b id="best">0</b></span><span>Bonus points: <b id="bonus">0</b></span></div>
+  <p class="note">Reward buttons open the sponsor link in a new tab. The game reward is granted when the button is clicked; the click does not verify that an ad was viewed.</p>
+</div>
+<script>
+(() => {
+const SMART_LINK = "https://araplhn.org/4/577a566cdaea7cd20294a75be4824d53";
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const lanes=[145,240,335], player={lane:1,x:240,y:590,w:48,h:82};
+let traffic=[],score=0,lives=3,bonus=0,speed=5,frame=0,running=false,anim=0;
+let best=Number(localStorage.getItem('gz_best')||0);
+$('best').textContent=best;
+$('bonus').textContent=bonus;
+function drawCar(x,y,color,isPlayer=false){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0008';ctx.fillRect(-25,25,50,12);
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-22,-38,44,76,9);ctx.fill();
+ ctx.fillStyle=isPlayer?'#dffaff':'#cce8ff';ctx.fillRect(-14,-25,28,20);
+ ctx.fillStyle='#101827';ctx.fillRect(-16,8,32,17);
+ ctx.fillStyle='#ffe66d';ctx.fillRect(-17,-35,9,6);ctx.fillRect(8,-35,9,6);
+ ctx.fillStyle='#090d15';ctx.fillRect(-26,-23,6,18);ctx.fillRect(20,-23,6,18);ctx.fillRect(-26,18,6,18);ctx.fillRect(20,18,6,18);
+ ctx.restore();
+}
+function road(){
+ ctx.fillStyle='#10251e';ctx.fillRect(0,0,480,720);
+ ctx.fillStyle='#252b37';ctx.fillRect(85,0,310,720);
+ ctx.fillStyle='#e6e8ef';ctx.fillRect(80,0,5,720);ctx.fillRect(395,0,5,720);
+ ctx.strokeStyle='#e6e8ef';ctx.lineWidth=5;ctx.setLineDash([34,28]);
+ ctx.lineDashOffset=-(frame*speed%62);
+ ctx.beginPath();ctx.moveTo(192,0);ctx.lineTo(192,720);ctx.moveTo(288,0);ctx.lineTo(288,720);ctx.stroke();ctx.setLineDash([]);
+}
+function render(){
+ ctx.clearRect(0,0,480,720);road();
+ traffic.forEach(t=>drawCar(t.x,t.y,t.color));
+ drawCar(player.x,player.y,'#10cfff',true);
+}
+function update(){
+ if(!running)return;
+ frame++;score+=1;speed=Math.min(10,5+score/1200);
+ if(frame%48===0){const lane=Math.floor(Math.random()*3);traffic.push({lane,x:lanes[lane],y:-70,w:44,h:76,color:['#ff4d6d','#ffb84d','#a78bfa','#70e000'][Math.floor(Math.random()*4)]});}
+ traffic.forEach(t=>t.y+=speed);
+ traffic=traffic.filter(t=>t.y<800);
+ for(let i=traffic.length-1;i>=0;i--){const t=traffic[i];if(Math.abs(t.x-player.x)<43&&Math.abs(t.y-player.y)<70){traffic.splice(i,1);lives--;if(lives<=0){endGame();return;}}}
+ $('score').textContent=score;$('lives').textContent=lives;
+ render();anim=requestAnimationFrame(update);
+}
+function start(){cancelAnimationFrame(anim);score=0;lives=3;frame=0;speed=5;traffic=[];player.lane=1;player.x=lanes[1];running=true;$('score').textContent=0;$('lives').textContent=3;$('overlay').style.display='none';update();}
+function endGame(){
+ running=false;cancelAnimationFrame(anim);
+ best=Math.max(best,score);localStorage.setItem('gz_best',best);$('best').textContent=best;
+ $('overlay').style.display='flex';
+ $('panel').innerHTML=`<h2>RACE OVER!</h2><p>Your score: <b>${score}</b></p><p>Best score: <b>${best}</b></p>
+ <button class="reward" id="extra">❤️ Visit Sponsor + Get Extra Life</button>
+ <button class="reward" id="double">✖2 Visit Sponsor + Double Score</button>
+ <button class="reward" id="bonus">⭐ Visit Sponsor + 500 Bonus Points</button>
+ <button id="restart">PLAY AGAIN</button>
+ <p class="note">Reward is added on button click. Sponsor page opens separately.</p>`;
+ $('extra').onclick=()=>{openSponsor();lives=1;startWithLife();};
+ $('double').onclick=()=>{openSponsor();score*=2;$('score').textContent=score;best=Math.max(best,score);localStorage.setItem('gz_best',best);$('best').textContent=best;};
+ $('bonus').onclick=()=>{openSponsor();bonus+=500;$('bonus').textContent=bonus;};
+ $('restart').onclick=start;
+}
+function openSponsor(){const w=window.open(SMART_LINK,'_blank','noopener');if(!w){location.href=SMART_LINK;}}
+function startWithLife(){score=0;frame=0;speed=5;traffic=[];player.lane=1;player.x=lanes[1];running=true;$('score').textContent=0;$('lives').textContent=lives;$('overlay').style.display='none';update();}
+function move(dir){if(!running)return;player.lane=Math.max(0,Math.min(2,player.lane+dir));player.x=lanes[player.lane];}
+$('start').onclick=start;
+$('left').onpointerdown=e=>{e.preventDefault();move(-1)};
+$('right').onpointerdown=e=>{e.preventDefault();move(1)};
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){e.preventDefault();move(-1)}if(['ArrowRight','d','D'].includes(e.key)){e.preventDefault();move(1)}});
+render();
+})();
+</script>
+</body>
+</html>
