@@ -2,116 +2,285 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GameZorix Neon Highway Racer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Neon Highway Racer - GameZorix</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
-.wrap{width:min(100%,520px);padding:14px}.brand{text-align:center;font-weight:900;letter-spacing:3px;color:#39e7ff;font-size:25px;margin:8px 0 12px;text-shadow:0 0 14px #00bfff}
-.gamebox{position:relative;background:#101a2b;border:1px solid #263c5b;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #0008}
-canvas{display:block;width:100%;height:auto;touch-action:none;background:#101a2b}
-.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-weight:bold;text-shadow:0 2px 4px #000}
-.overlay{position:absolute;inset:0;background:#06101ddd;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}
-.panel{width:100%;max-width:340px;background:#101d31;border:1px solid #315071;border-radius:15px;padding:18px;box-shadow:0 0 24px #00bfff22}
-.panel h2{margin:0 0 8px;color:#43eaff}.panel p{color:#c7d5e8;line-height:1.4}
-button{border:0;border-radius:10px;padding:12px 14px;margin:5px;font-weight:800;cursor:pointer;color:#07111d;background:linear-gradient(135deg,#45eaff,#7dffbd);font-size:14px}
-button.secondary{background:#263b59;color:white;border:1px solid #456184}
-button.reward{display:block;width:100%;margin:8px 0;background:linear-gradient(135deg,#ffcf5b,#ff8c42)}
-.controls{display:flex;justify-content:center;gap:18px;padding:12px}
-.controls button{width:90px;height:52px;font-size:23px;background:#1c3552;color:#fff;border:1px solid #3e638c}
-.note{font-size:12px;color:#9fb2ca;text-align:center;line-height:1.45;margin:10px 4px}
-.stats{display:flex;justify-content:space-around;color:#b9d7f5;font-size:13px;padding:10px}
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;font-family:"Segoe UI",Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;touch-action:none;overflow:hidden;background:#0a0f24;color:#fff}
+canvas{display:block;touch-action:none}
+.ib{position:absolute;top:3.6em;width:2.5em;height:2.5em;border:0;border-radius:.7em;background:rgba(10,16,40,.7);color:#fff;font-size:1em;font-weight:800;cursor:pointer;padding:0}
+#pause{right:.6em}#mute{right:3.4em}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,22,.82);font-size:1em}
+.panel{width:84%;max-height:92%;overflow:auto;background:#111a30;border:1px solid #2f4a73;border-radius:1em;padding:1.2em 1em;text-align:center;box-shadow:0 0 2em rgba(0,200,255,.18)}
+.panel h2{margin:0 0 .4em;font-size:1.55em;color:#43eaff;letter-spacing:.04em}
+.panel p{margin:.4em 0;color:#c7d5e8;line-height:1.4;font-size:1em}
+.panel .small{font-size:.8em;color:#93a8c4}
+.panel .big{font-size:2em;font-weight:900;color:#fff;margin:.1em 0}
+.btn{display:block;width:100%;margin:.55em 0 0;padding:.85em 1em;border:0;border-radius:.8em;font:800 1em "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#06121f;background:linear-gradient(135deg,#45eaff,#7dffbd);cursor:pointer}
+.btn.sec{background:#263b59;color:#fff;border:1px solid #456184}
+.btn.gold{background:linear-gradient(135deg,#ffcf5b,#ff8c42)}
+.tag{display:inline-block;padding:.15em .7em;border-radius:999px;background:#ffcf5b;color:#3a2600;font-weight:900;font-size:.8em}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">GAMEZORIX</div>
-  <div class="gamebox">
-    <canvas id="game" width="480" height="720"></canvas>
-    <div class="hud"><span>Score: <b id="score">0</b></span><span>Lives: <b id="lives">3</b></span></div>
-    <div class="overlay" id="overlay">
-      <div class="panel" id="panel">
-        <h2>NEON HIGHWAY RACER</h2>
-        <p>Dodge traffic, survive and collect points!</p>
-        <button id="start">START RACE</button>
-        <p class="note">Desktop: Arrow keys / A-D<br>Mobile: use the left and right buttons below.</p>
-      </div>
-    </div>
-  </div>
-  <div class="controls">
-    <button id="left" aria-label="Move left">◀</button>
-    <button id="right" aria-label="Move right">▶</button>
-  </div>
-  <div class="stats"><span>Best: <b id="best">0</b></span><span>Bonus points: <b id="bonus">0</b></span></div>
-  <p class="note">Reward buttons open the sponsor link in a new tab. The game reward is granted when the button is clicked; the click does not verify that an ad was viewed.</p>
+<script>
+/* GameZorix Loader v1 - poster + loading bar for any HTML5 game.
+   Usage (put the script FIRST in <body>):
+     GZLoader.show({ title:'NEON HIGHWAY\nRACER', tagline:'Dodge traffic. Collect coins.', brand:'GameZorix',
+                     image:'', tips:['Swipe to change lane'], minMs:2200, accent:'#00e5ff', accent2:'#ff3df2' });
+     GZLoader.progress(0.5);        // optional: report real loading 0..1 (call as your assets load)
+     GZLoader.finish(function(){ });// call when the game is ready; bar fills, poster fades out, callback runs
+   image: optional poster picture URL for this game (relative file in the game folder or https). Without it a neon road artwork is drawn. */
+(function (w) {
+  'use strict';
+  var d = document, root, barEl, pctEl, txtEl, tipEl, cfg, t0, last, real = 0, shown = 0, fin = false, closed = false, cb = null, raf = 0, tipTimer = 0, tipI = 0;
+
+  function art(a, b) {
+    var s = '<svg class="gzl-art" viewBox="0 0 480 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<linearGradient id="gzlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a1f"/><stop offset=".55" stop-color="#2a0f5c"/><stop offset="1" stop-color="#7a1fa8"/></linearGradient>' +
+      '<linearGradient id="gzlSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset=".55" stop-color="#ff7bd5"/><stop offset="1" stop-color="' + b + '"/></linearGradient>' +
+      '<linearGradient id="gzlGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b3d"/><stop offset="1" stop-color="#05030f"/></linearGradient>' +
+      '<clipPath id="gzlClip"><circle cx="240" cy="330" r="118"/></clipPath></defs>' +
+      '<rect width="480" height="720" fill="url(#gzlSky)"/>';
+    [[40, 60], [110, 130], [190, 40], [260, 110], [330, 55], [400, 140], [450, 70], [70, 210], [430, 230], [150, 250], [360, 250]].forEach(function (p, i) {
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 1.2 : 2) + '" fill="#fff" opacity=".7"/>';
+    });
+    s += '<circle cx="240" cy="330" r="150" fill="' + b + '" opacity=".14"/><circle cx="240" cy="330" r="118" fill="url(#gzlSun)"/>' +
+      '<g clip-path="url(#gzlClip)" fill="#2a0f5c">';
+    [345, 368, 392, 418].forEach(function (y, i) { s += '<rect x="100" y="' + y + '" width="280" height="' + (3 + i * 3) + '"/>'; });
+    s += '</g><rect y="390" width="480" height="330" fill="url(#gzlGnd)"/>';
+    [[0, 30, 360], [34, 28, 350], [66, 40, 340], [110, 26, 358], [330, 34, 352], [368, 30, 342], [402, 40, 356], [446, 34, 348]].forEach(function (r) {
+      s += '<rect x="' + r[0] + '" y="' + r[2] + '" width="' + r[1] + '" height="' + (390 - r[2]) + '" fill="#120a33"/>';
+      s += '<rect x="' + (r[0] + 6) + '" y="' + (r[2] + 8) + '" width="4" height="4" fill="' + a + '" opacity=".8"/>';
+    });
+    s += '<g stroke="' + b + '" stroke-width="1.4" opacity=".4">';
+    [405, 420, 442, 472, 512, 568, 648].forEach(function (y) { s += '<line x1="0" y1="' + y + '" x2="480" y2="' + y + '"/>'; });
+    [-330, -200, -80, 560, 680, 810].forEach(function (x) { s += '<line x1="240" y1="390" x2="' + x + '" y2="720"/>'; });
+    s += '</g><polygon points="226,390 254,390 478,720 2,720" fill="#141a30"/>' +
+      '<polyline points="226,390 2,720" fill="none" stroke="' + a + '" stroke-width="3"/><polyline points="254,390 478,720" fill="none" stroke="' + b + '" stroke-width="3"/>' +
+      '<g fill="#e8ecff" opacity=".85">';
+    [[392, 3, 14], [420, 5, 24], [462, 7, 38], [520, 10, 56], [600, 14, 82]].forEach(function (r) {
+      var y = r[0], hw = r[1] / 2, h = r[2];
+      s += '<polygon points="' + (240 - hw) + ',' + y + ' ' + (240 + hw) + ',' + y + ' ' + (240 + hw * 1.25) + ',' + (y + h) + ' ' + (240 - hw * 1.25) + ',' + (y + h) + '"/>';
+    });
+    return s + '</g></svg>';
+  }
+
+  function css(a, b) {
+    var st = d.createElement('style');
+    st.textContent =
+      '#gzl{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#05070f;color:#fff;font-family:"Segoe UI",Arial,sans-serif;transition:opacity .6s;--a:' + a + ';--b:' + b + ';-webkit-user-select:none;user-select:none;touch-action:none}' +
+      '#gzl .gzl-art,#gzl .gzl-img{position:absolute;inset:0;width:100%;height:100%}' +
+      '#gzl .gzl-img{background:center/cover no-repeat;animation:gzlz 9s ease-out forwards}' +
+      '@keyframes gzlz{to{transform:scale(1.08)}}' +
+      '#gzl .gzl-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,20,.55) 0,rgba(5,7,20,.05) 32%,rgba(5,7,20,.15) 58%,rgba(5,7,20,.92) 100%)}' +
+      '#gzl .gzl-brand{position:absolute;left:3.5vmin;top:3vmin;padding:.5vmin 2vmin;border-radius:1vmin;background:var(--b);font:900 clamp(10px,2.4vmin,15px) "Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}' +
+      '#gzl .gzl-title{position:absolute;left:0;right:0;top:11%;text-align:center;padding:0 4vmin;font:900 clamp(26px,9vmin,76px)/1.02 "Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 0 22px var(--a),0 4px 18px rgba(0,0,0,.7)}' +
+      '#gzl .gzl-title span{display:block}#gzl .gzl-title span+span{color:var(--a)}' +
+      '#gzl .gzl-tag{position:absolute;left:0;right:0;top:calc(11% + clamp(60px,20vmin,170px));text-align:center;padding:0 5vmin;font:700 clamp(13px,3vmin,22px) "Segoe UI",Arial,sans-serif;color:#dfe6ff;text-shadow:0 2px 10px #000}' +
+      '#gzl .gzl-bottom{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(88%,640px)}' +
+      '#gzl .gzl-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.2vmin;font:900 clamp(15px,4vmin,30px) "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 10px #000}' +
+      '#gzl .gzl-pct{color:var(--a)}' +
+      '#gzl .gzl-track{height:clamp(18px,4.6vmin,34px);padding:3px;border:3px solid var(--a);border-radius:10px;background:rgba(0,0,0,.6);box-shadow:0 0 20px var(--a),inset 0 0 12px rgba(0,0,0,.8)}' +
+      '#gzl .gzl-bar{position:relative;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--a),var(--b));overflow:hidden}' +
+      '#gzl .gzl-bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 22px);animation:gzls 1s linear infinite}' +
+      '@keyframes gzls{to{background-position:44px 0}}' +
+      '#gzl .gzl-tip{margin-top:1.6vmin;min-height:1.4em;text-align:center;font:600 clamp(12px,2.6vmin,18px) "Segoe UI",Arial,sans-serif;color:#b9c4e6;text-shadow:0 2px 8px #000}' +
+      '@media (prefers-reduced-motion:reduce){#gzl .gzl-img,#gzl .gzl-bar::after{animation:none}}';
+    d.documentElement.appendChild(st);
+  }
+
+  function show(o) {
+    cfg = { title: 'GAME', tagline: '', brand: 'GameZorix', image: '', tips: [], minMs: 2200, accent: '#00e5ff', accent2: '#ff3df2' };
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) cfg[k] = o[k];
+    css(cfg.accent, cfg.accent2);
+    root = d.createElement('div'); root.id = 'gzl'; root.setAttribute('role', 'progressbar'); root.setAttribute('aria-label', 'Loading');
+    root.innerHTML = cfg.image ? '<div class="gzl-img"></div>' : art(cfg.accent, cfg.accent2);
+    if (cfg.image) root.firstChild.style.backgroundImage = 'url("' + String(cfg.image).replace(/"/g, '%22') + '")';
+    function add(cls, txt) { var e = d.createElement('div'); e.className = cls; if (txt != null) e.textContent = txt; root.appendChild(e); return e; }
+    add('gzl-shade'); add('gzl-brand', cfg.brand);
+    var t = add('gzl-title'); String(cfg.title).split('\n').forEach(function (line) { var s = d.createElement('span'); s.textContent = line; t.appendChild(s); });
+    if (cfg.tagline) add('gzl-tag', cfg.tagline);
+    var bt = add('gzl-bottom'), row = d.createElement('div'); row.className = 'gzl-row';
+    txtEl = d.createElement('span'); txtEl.textContent = 'Loading...'; pctEl = d.createElement('span'); pctEl.className = 'gzl-pct'; pctEl.textContent = '0%';
+    row.appendChild(txtEl); row.appendChild(pctEl); bt.appendChild(row);
+    var tr = d.createElement('div'); tr.className = 'gzl-track'; barEl = d.createElement('div'); barEl.className = 'gzl-bar'; tr.appendChild(barEl); bt.appendChild(tr);
+    tipEl = d.createElement('div'); tipEl.className = 'gzl-tip'; bt.appendChild(tipEl);
+    d.documentElement.appendChild(root);
+    if (cfg.tips && cfg.tips.length) { tipEl.textContent = cfg.tips[0]; tipTimer = setInterval(function () { tipI = (tipI + 1) % cfg.tips.length; tipEl.textContent = cfg.tips[tipI]; }, 1800); }
+    t0 = last = performance.now(); raf = requestAnimationFrame(loop);
+    setTimeout(function () { if (!fin) finish(); }, 15000); /* safety: never get stuck */
+  }
+  function progress(p) { real = Math.max(real, Math.min(1, +p || 0)); }
+  function finish(fn) { if (fn) cb = fn; fin = true; real = 1; }
+  function loop(now) {
+    if (closed) return;
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    var timeCap = Math.min(1, (now - t0) / cfg.minMs);
+    var base = real > 0 ? real : timeCap * 0.9;
+    var target = fin ? timeCap : Math.min(base, timeCap, 0.92);
+    shown += (target - shown) * Math.min(1, dt * 6) + (target > shown ? 0.0005 : 0);
+    if (fin && shown > 0.995) shown = 1;
+    barEl.style.width = (shown * 100).toFixed(1) + '%'; pctEl.textContent = Math.round(shown * 100) + '%';
+    root.setAttribute('aria-valuenow', Math.round(shown * 100));
+    if (shown >= 1) { closed = true; txtEl.textContent = 'Ready!'; clearInterval(tipTimer); setTimeout(close, 450); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function close() {
+    root.style.opacity = '0'; root.style.pointerEvents = 'none';
+    setTimeout(function () { if (root.parentNode) root.parentNode.removeChild(root); if (cb) { try { cb(); } catch (e) {} } }, 650);
+  }
+  w.GZLoader = { show: show, progress: progress, finish: finish };
+})(window);
+</script>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <button id="pause" class="ib" aria-label="Pause">II</button>
+  <button id="mute" class="ib" aria-label="Sound on or off">&#128266;</button>
+  <div id="overlay"></div>
 </div>
 <script>
 (() => {
+'use strict';
+GZLoader.show({
+  title: 'NEON HIGHWAY\nRACER',
+  tagline: 'Dodge the traffic. Grab the coins.',
+  brand: 'GameZorix',
+  tips: ['Swipe or tap left / right to change lane', 'Coins give +50 points', 'You get 3 lives - use them well'],
+  minMs: 2400, accent: '#00e5ff', accent2: '#ff3df2'
+});
+let ready = false;
+/* Sponsor link: opened ONLY when the player presses the Support button. No reward is given for it. */
 const SMART_LINK = "https://araplhn.org/4/577a566cdaea7cd20294a75be4824d53";
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-const lanes=[145,240,335], player={lane:1,x:240,y:590,w:48,h:82};
-let traffic=[],score=0,lives=3,bonus=0,speed=5,frame=0,running=false,anim=0;
-let best=Number(localStorage.getItem('gz_best')||0);
-$('best').textContent=best;
-$('bonus').textContent=bonus;
-function drawCar(x,y,color,isPlayer=false){
- ctx.save();ctx.translate(x,y);
- ctx.fillStyle='#0008';ctx.fillRect(-25,25,50,12);
- ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-22,-38,44,76,9);ctx.fill();
- ctx.fillStyle=isPlayer?'#dffaff':'#cce8ff';ctx.fillRect(-14,-25,28,20);
- ctx.fillStyle='#101827';ctx.fillRect(-16,8,32,17);
- ctx.fillStyle='#ffe66d';ctx.fillRect(-17,-35,9,6);ctx.fillRect(8,-35,9,6);
- ctx.fillStyle='#090d15';ctx.fillRect(-26,-23,6,18);ctx.fillRect(20,-23,6,18);ctx.fillRect(-26,18,6,18);ctx.fillRect(20,18,6,18);
- ctx.restore();
+const W = 480, H = 720, LANES = [127, 240, 353], ROAD_L = 70, ROAD_R = 410;
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d'), ov = $('overlay');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+/* own rounded-rectangle (ctx.roundRect is missing on older phones) */
+function rr(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
 }
-function road(){
- ctx.fillStyle='#10251e';ctx.fillRect(0,0,480,720);
- ctx.fillStyle='#252b37';ctx.fillRect(85,0,310,720);
- ctx.fillStyle='#e6e8ef';ctx.fillRect(80,0,5,720);ctx.fillRect(395,0,5,720);
- ctx.strokeStyle='#e6e8ef';ctx.lineWidth=5;ctx.setLineDash([34,28]);
- ctx.lineDashOffset=-(frame*speed%62);
- ctx.beginPath();ctx.moveTo(192,0);ctx.lineTo(192,720);ctx.moveTo(288,0);ctx.lineTo(288,720);ctx.stroke();ctx.setLineDash([]);
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), cl = v => Math.max(0, Math.min(255, v));
+  return 'rgb(' + cl((n >> 16) + amt) + ',' + cl(((n >> 8) & 255) + amt) + ',' + cl((n & 255) + amt) + ')';
 }
-function render(){
- ctx.clearRect(0,0,480,720);road();
- traffic.forEach(t=>drawCar(t.x,t.y,t.color));
- drawCar(player.x,player.y,'#10cfff',true);
+
+/* ---------- state ---------- */
+let state = 'menu';
+let best = Number(store.get('gz_best', 0)) || 0;
+let muted = store.get('gz_mute', '0') === '1';
+let player, traffic, coins, parts, dist, pts, score, lives, speed, spawnT, coinT, inv, scroll, shake, revived, newBest;
+let last = 0, raf = 0, tick = 0;
+function reset() {
+  player = { lane: 1, x: LANES[1], y: 600 };
+  traffic = []; coins = []; parts = []; dist = 0; pts = 0; score = 0; lives = 3; speed = 5;
+  spawnT = 40; coinT = 120; inv = 0; scroll = 0; shake = 0; revived = false; newBest = false;
 }
-function update(){
- if(!running)return;
- frame++;score+=1;speed=Math.min(10,5+score/1200);
- if(frame%48===0){const lane=Math.floor(Math.random()*3);traffic.push({lane,x:lanes[lane],y:-70,w:44,h:76,color:['#ff4d6d','#ffb84d','#a78bfa','#70e000'][Math.floor(Math.random()*4)]});}
- traffic.forEach(t=>t.y+=speed);
- traffic=traffic.filter(t=>t.y<800);
- for(let i=traffic.length-1;i>=0;i--){const t=traffic[i];if(Math.abs(t.x-player.x)<43&&Math.abs(t.y-player.y)<70){traffic.splice(i,1);lives--;if(lives<=0){endGame();return;}}}
- $('score').textContent=score;$('lives').textContent=lives;
- render();anim=requestAnimationFrame(update);
+reset();
+
+/* ---------- audio (made with WebAudio, no files needed) ---------- */
+let AC = null, master = null, eng = null, engG = null;
+function audioInit() {
+  try {
+    if (!AC) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      AC = new C(); master = AC.createGain(); master.gain.value = muted ? 0 : 0.6; master.connect(AC.destination);
+      eng = AC.createOscillator(); eng.type = 'sawtooth';
+      const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+      engG = AC.createGain(); engG.gain.value = 0;
+      eng.connect(lp); lp.connect(engG); engG.connect(master); eng.frequency.value = 60; eng.start();
+    }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) {}
 }
-function start(){cancelAnimationFrame(anim);score=0;lives=3;frame=0;speed=5;traffic=[];player.lane=1;player.x=lanes[1];running=true;$('score').textContent=0;$('lives').textContent=3;$('overlay').style.display='none';update();}
-function endGame(){
- running=false;cancelAnimationFrame(anim);
- best=Math.max(best,score);localStorage.setItem('gz_best',best);$('best').textContent=best;
- $('overlay').style.display='flex';
- $('panel').innerHTML=`<h2>RACE OVER!</h2><p>Your score: <b>${score}</b></p><p>Best score: <b>${best}</b></p>
- <button class="reward" id="extra">❤️ Visit Sponsor + Get Extra Life</button>
- <button class="reward" id="double">✖2 Visit Sponsor + Double Score</button>
- <button class="reward" id="bonus">⭐ Visit Sponsor + 500 Bonus Points</button>
- <button id="restart">PLAY AGAIN</button>
- <p class="note">Reward is added on button click. Sponsor page opens separately.</p>`;
- $('extra').onclick=()=>{openSponsor();lives=1;startWithLife();};
- $('double').onclick=()=>{openSponsor();score*=2;$('score').textContent=score;best=Math.max(best,score);localStorage.setItem('gz_best',best);$('best').textContent=best;};
- $('bonus').onclick=()=>{openSponsor();bonus+=500;$('bonus').textContent=bonus;};
- $('restart').onclick=start;
+function engine(on) { if (!AC) return; const t = AC.currentTime; engG.gain.cancelScheduledValues(t); engG.gain.setTargetAtTime(on ? 0.05 : 0, t, 0.08); }
+function engSpeed() { if (!AC) return; eng.frequency.setTargetAtTime(48 + speed * 8, AC.currentTime, 0.1); }
+function tone(f1, f2, dur, type, vol, delay) {
+  if (!AC) return;
+  const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
-function openSponsor(){const w=window.open(SMART_LINK,'_blank','noopener');if(!w){location.href=SMART_LINK;}}
-function startWithLife(){score=0;frame=0;speed=5;traffic=[];player.lane=1;player.x=lanes[1];running=true;$('score').textContent=0;$('lives').textContent=lives;$('overlay').style.display='none';update();}
-function move(dir){if(!running)return;player.lane=Math.max(0,Math.min(2,player.lane+dir));player.x=lanes[player.lane];}
-$('start').onclick=start;
-$('left').onpointerdown=e=>{e.preventDefault();move(-1)};
-$('right').onpointerdown=e=>{e.preventDefault();move(1)};
-window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){e.preventDefault();move(-1)}if(['ArrowRight','d','D'].includes(e.key)){e.preventDefault();move(1)}});
-render();
-})();
-</script>
-</body>
-</html>
+function noise(dur, vol, freq) {
+  if (!AC) return;
+  const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(); s.buffer = b;
+  const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = freq || 1200;
+  const g = AC.createGain(); g.gain.value = vol || 0.3;
+  s.connect(fl); fl.connect(g); g.connect(master); s.start();
+}
+const sfx = {
+  coin() { tone(880, 1320, 0.09, 'square', 0.1); tone(1320, 1760, 0.12, 'square', 0.08, 0.07); },
+  crash() { noise(0.4, 0.5, 900); tone(140, 40, 0.3, 'sawtooth', 0.25); },
+  swish() { noise(0.07, 0.07, 2500); },
+  over() { tone(440, 330, 0.25, 'triangle', 0.25); tone(330, 220, 0.3, 'triangle', 0.25, 0.22); tone(220, 110, 0.5, 'triangle', 0.25, 0.5); },
+  click() { tone(660, 880, 0.06, 'square', 0.1); }
+};
+function setMuteUi() { $('mute').innerHTML = muted ? '&#128263;' : '&#128266;'; }
+function toggleMute() {
+  muted = !muted; store.set('gz_mute', muted ? '1' : '0');
+  if (master) master.gain.value = muted ? 0 : 0.6;
+  setMuteUi();
+}
+
+/* ---------- drawing ---------- */
+const sprites = {};
+function sprite(color, isP) {
+  const k = color + (isP ? 'p' : ''); if (sprites[k]) return sprites[k];
+  const S = 2, c = document.createElement('canvas'); c.width = 80 * S; c.height = 116 * S;
+  const g = c.getContext('2d'); g.scale(S, S); g.translate(40, 58);
+  g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, -24, -32, 48, 78, 12); g.fill();
+  g.fillStyle = '#05070d';
+  [[-27, -24], [21, -24], [-27, 14], [21, 14]].forEach(p => { rr(g, p[0], p[1], 7, 20, 2); g.fill(); });
+  const gr = g.createLinearGradient(-22, 0, 22, 0);
+  gr.addColorStop(0, shade(color, -40)); gr.addColorStop(0.5, color); gr.addColorStop(1, shade(color, -40));
+  g.fillStyle = gr; rr(g, -22, -38, 44, 76, 11); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.18)'; rr(g, -16, -34, 32, 16, 7); g.fill();
+  if (isP) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-3, -38, 6, 70); }
+  g.fillStyle = '#0b1220'; rr(g, -15, -14, 30, 30, 7); g.fill();
+  g.fillStyle = 'rgba(120,200,255,.35)'; rr(g, -13, -12, 26, 10, 5); g.fill();
+  g.fillStyle = shade(color, -12); rr(g, -12, -6, 24, 16, 5); g.fill();
+  g.fillStyle = '#ff3355'; rr(g, -19, 32, 11, 5, 2); g.fill(); rr(g, 8, 32, 11, 5, 2); g.fill();
+  if (isP) { g.fillStyle = '#0b1220'; rr(g, -22, 36, 44, 5, 2); g.fill(); }
+  return sprites[k] = c;
+}
+function drawRoad() {
+  const g = ctx;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0f24'); bg.addColorStop(1, '#17103c');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0c1230'; g.fillRect(0, 0, ROAD_L, H); g.fillRect(ROAD_R, 0, W - ROAD_R, H);
+  for (let i = 0; i < 8; i++) {
+    const y = ((i * 110 + scroll) % 880) - 80, col = i % 2 ? '255,61,242' : '0,229,255';
+    [38, 442].forEach(x => {
+      g.fillStyle = 'rgba(' + col + ',.16)'; g.beginPath(); g.arc(x, y, 18, 0, 6.2832); g.fill();
+      g.fillStyle = 'rgb(' + col + ')'; g.fillRect(x - 2, y - 2, 4, 4);
+      g.fillStyle = '#1b2547'; g.fillRect(x - 2, y, 4, 34);
+    });
+  }
+  const ra = g.createLinearGradient(ROAD_L, 0, ROAD_R, 0);
+  ra.addColorStop(0, '#171d30'); ra.addColorStop(0.5, '#232b42'); ra.addColorStop(1, '#171d30');
+  g.fillStyle = ra; g.fillRect(ROAD_L, 0, ROAD_R - ROAD_L, H);
+  g.fillStyle = 'rgba(0,229,255,.25)'; g.fillRect(ROAD_L - 3, 0, 9, H);
+  g.fillStyle = '#00e5ff'; g.fillRect(ROAD_L, 0, 3, H);
+  g.fillStyle = 'rgba(255,61,242,.25)'; g.fillRect(ROAD_R - 6, 0, 9, H);
+  g.fillStyle = '#ff3df2'; g.fillRect(ROAD_R - 3, 0, 3, H);
+  g.strokeStyle = 'rgba(230,236,255,.85)'; g.lineWidth = 4; g.setLineDash([36, 30]); g.lineDashOffset = -(scroll % 66);
+  g.beginPath(); g.moveTo(183.5, 0); g.lineTo(183.5, H); g.moveTo(296.5, 0); g.lineTo(296.5, H); g.stroke(); g.setLineDash([]);
+  if (speed > 8) {
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i < 7; i++) { const x = ROAD_L + 14 + ((i * 53 + 13) % 310), y = (scroll * 2 + i * 131) % H; g.moveTo(x, y); g.lineTo(x, y + 46); }
+    g.stroke();
+  }
+}
+function drawCoin(c) {
+  const g = ctx, sx = Math.abs(Math.cos(c.spin)) * 13 + 2;
+  g.fillStyle = 'rgba(255,207,91,.25)'; g.beginPath(); g.arc(c.x, c.y, 19
